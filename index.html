@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display='none'}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07060f">
+<title>Duelistas Arretados – Controle da Loja</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:dark;--bg:#07060f;--card:#14112a;--card2:#1c1838;--ink:#f3ecd8;--mute:#a69cc4;--line:#3a3160;--gold:#d9b25a;--gold2:#f6dc8f;--gold3:#8a6a25;--ok:#4fe0a0;--bad:#ff6b6b;--warn:#ffcf6b;--vio:#7b5cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:clip;
+ background:radial-gradient(ellipse at 50% -10%,rgba(123,92,255,.35),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(217,178,90,.12),transparent 50%),
+ repeating-linear-gradient(60deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),repeating-linear-gradient(-60deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),var(--bg);background-attachment:fixed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(10,8,24,.97),rgba(10,8,24,.88));backdrop-filter:blur(6px);border-bottom:1px solid var(--gold3);box-shadow:0 2px 0 rgba(217,178,90,.15),0 8px 24px rgba(0,0,0,.5)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;max-width:1100px;margin:0 auto}
+.logo-mini{height:46px;width:auto;flex:none;filter:drop-shadow(0 0 6px rgba(123,92,255,.55))}
+.ttl{flex:1}
+h1{font:800 18px/1.1 Cinzel,serif;margin:0;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.status{font:600 11px Cinzel,serif;letter-spacing:.08em;color:var(--gold2);border:1px solid var(--gold3);padding:4px 9px;border-radius:4px;background:rgba(217,178,90,.08);text-align:center}
+.olho{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--gold3);border-radius:4px;background:rgba(217,178,90,.06);color:var(--gold2);cursor:pointer}
+.olho .risco{display:none}.olho[aria-pressed=true] .risco{display:inline}.olho[aria-pressed=true]{background:rgba(217,178,90,.18)}
+.status.teste{color:var(--warn);border-color:rgba(255,207,107,.5)}
+nav{display:flex;gap:6px;padding:0 10px 10px;overflow-x:auto;max-width:1100px;margin:0 auto}
+nav a{flex:1;min-width:max-content;display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid transparent;color:var(--mute);padding:6px 12px;border-radius:4px;font:700 12px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+nav a.run{color:var(--gold2);border-color:rgba(217,178,90,.35)}
+nav a.on{color:var(--gold2);border-color:var(--gold3);background:linear-gradient(180deg,rgba(217,178,90,.18),rgba(217,178,90,.04));box-shadow:inset 0 0 12px rgba(217,178,90,.15)}
+
+main{max-width:1100px;margin:0 auto;padding:16px 12px 80px}
+.card{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--gold3);border-radius:6px;padding:16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(217,178,90,.35),0 10px 30px rgba(0,0,0,.45)}
+.card h2,.h2{font:800 14px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(217,178,90,.25)}
+.sec{font:700 12px Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:18px 4px 10px;display:flex;align-items:center;gap:10px}
+.sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold3),transparent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
+.kp>div{border:1px solid var(--line);border-radius:4px;padding:12px;background:rgba(0,0,0,.25)}
+.kp span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.kp b{display:block;font:800 clamp(20px,2.6vw,26px)/1.2 Cinzel,serif;color:var(--gold2);white-space:nowrap;margin:4px 0 2px}
+.kp small{font-size:12px;color:var(--mute)}
+.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+
+.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:end}
+.f .w2{grid-column:1/-1}
+label.l{display:flex;flex-direction:column;gap:5px;font:700 10px Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+input,select{width:100%;min-height:44px;font:500 16px Inter,sans-serif;color:var(--ink);background:#0b0918;border:1px solid var(--line);border-radius:4px;padding:9px 12px;letter-spacing:0;text-transform:none}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+button.b{min-height:44px;font:700 13px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--gold3);background:rgba(217,178,90,.06);color:var(--gold2);border-radius:4px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+button.p{background:linear-gradient(180deg,var(--gold2),var(--gold) 50%,#a9822f);border-color:var(--gold2);color:#1a1206;box-shadow:0 0 18px rgba(217,178,90,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+button.d{color:var(--bad);border-color:rgba(255,107,107,.4);background:transparent}
+button.sm{min-height:34px;padding:6px 10px;font-size:11px}
+button.armed{background:var(--bad);color:#1a0606;border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10px Cinzel,serif;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:rgba(217,178,90,.08)}
+tr.tot td{border-top:2px solid var(--gold3);font-weight:700}
+.small{font-size:12px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.err{color:var(--bad);font-size:13px;margin:6px 0 0;min-height:1em}
+.empty{color:var(--mute);padding:22px 12px;text-align:center;border:1px dashed var(--line);border-radius:4px;background:rgba(0,0,0,.2)}
+.bar{margin:11px 0}.bar .l{display:flex;justify-content:space-between;gap:10px}
+.bar .t{height:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,#2d9e6f,var(--ok))}.bar.d .t i{background:linear-gradient(90deg,#b03a3a,var(--bad))}
+.cli{display:flex;justify-content:space-between;gap:10px;width:100%;border:1px solid transparent;background:none;color:var(--ink);font:600 15px Inter,sans-serif;text-align:left;padding:10px;border-radius:4px;cursor:pointer;min-height:44px}
+.cli:hover{background:rgba(217,178,90,.06)}.cli.on{border-color:var(--gold3);background:rgba(217,178,90,.1)}
+.cli .v{font:700 13px Cinzel,serif;color:var(--gold2)}
+.saldo{font:800 clamp(26px,4vw,36px)/1.1 Cinzel,serif;white-space:nowrap;background:linear-gradient(180deg,#fff7d6,var(--gold) 60%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(217,178,90,.4))}
+.saldo.neg{background:none;color:var(--bad);filter:none}
+.pill{display:inline-block;font:700 10px Inter,sans-serif;padding:2px 7px;border-radius:3px;letter-spacing:.06em;text-transform:uppercase}
+.pill.in{background:rgba(79,224,160,.14);color:var(--ok)}.pill.out{background:rgba(255,107,107,.14);color:var(--bad)}
+
+.ov{position:fixed;inset:0;background:rgba(3,2,8,.7);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}.ov .card{width:min(520px,100%);max-height:90vh;overflow:auto;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;padding:10px 16px;border-radius:4px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 0 20px rgba(217,178,90,.5);z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1}.toast.erro{background:var(--bad);color:#1a0606}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed rgba(217,178,90,.2)}
+.imp:first-of-type{border-top:0}
+.imp b{font-family:Cinzel,serif}
+.pos{display:grid;grid-template-columns:42px minmax(0,1fr) 120px;gap:8px;align-items:center;padding:4px 0}
+.pos .rn{font:800 13px Cinzel,serif;color:var(--gold2);text-align:center}
+.pos input{min-height:40px;padding:6px 10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px;cursor:pointer}
+.chk input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--gold)}
+ol.cl{list-style:none;margin:0;padding:0;columns:2 220px;column-gap:16px}
+ol.cl li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(217,178,90,.15);break-inside:avoid}
+ol.cl .rn{font:800 12px Cinzel,serif;color:var(--gold);width:30px;flex:none}
+.login{max-width:420px;margin:6vh auto 0}
+.hero{text-align:center;margin:0 0 10px}.hero img{width:min(70vw,280px);height:auto;filter:drop-shadow(0 0 18px rgba(123,92,255,.45)) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font:700 10px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);padding-top:3px}.stack td:empty{display:none}}
+@media(max-width:420px){.top{gap:8px;padding:8px 10px 6px}.logo-mini{height:38px}h1{font-size:15px}.sub{font-size:10px;letter-spacing:.08em}.status{font-size:10px;max-width:100px}nav{gap:4px}nav a{font-size:10.5px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img class="logo-mini" src="logo.webp" alt="Duelistas Arretados">
+    <div class="ttl"><h1>Duelistas Arretados</h1><div class="sub">Controle da loja</div></div>
+    <button class="olho" id="olho" aria-pressed="false" title="Esconder valores"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M3 3l18 18"/></svg></button>
+    <span class="status" id="st">Carregando…</span>
+    <button class="b sm" id="sair" hidden>Sair</button>
+  </div>
+  <nav id="nav"><a class="run" href="torneio.html">Torneio</a><a href="#resumo">Resumo</a><a href="#creditos">Créditos</a><a href="#torneios">Premiações</a><a href="#caixa">Caixa</a></nav>
+</header>
+<main id="view"><div class="empty">Carregando…</div></main>
+<div class="ov" id="modal" hidden><div class="card" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let oculto=false;try{oculto=localStorage.getItem('arretados-oculto')==='1'}catch(e){}
+const brl=n=>oculto?'R$ •••••':(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdata=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+const opts=(arr,sel)=>arr.map(o=>`<option${o===sel?' selected':''}>${esc(o)}</option>`).join('');
+let tt;const toast=(m,erro)=>{const t=$('#toast');t.textContent=m;t.className='toast on'+(erro?' erro':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',2600)};
+
+const CATS={receita:['Venda de singles','Venda de selados','Acessórios','Lanches e bebidas','Outras receitas'],
+  despesa:['Compra de estoque','Buylist (pago em dinheiro)','Aluguel','Energia e água','Internet e telefone','Funcionários','Impostos e taxas','Marketing','Manutenção','Outras despesas']};
+const ORIG={entrada:['Buylist (cartas do cliente)','Premiação de torneio','Devolução','Bônus / cortesia','Ajuste'],uso:['Compra na loja','Inscrição em torneio','Ajuste']};
+const PAG=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Outro'];
+const JOGOS=['Yu-Gi-Oh!','Magic','Pokémon','One Piece','Lorcana','Outro'];
+
+const S={clientes:[],creditos:[],torneios:[],lancamentos:[],torneio_logs:[]};
+let carregado=false,mes=hoje().slice(0,7),cliSel=null,torSel=null,busca='',fTipo='',pend=false,logado=false;
+
+/* ===== Armazenamento: Supabase ou modo teste ===== */
+const CFG=window.CFG||{};
+const teste=!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY;
+const semLib=!teste&&!window.supabase;
+const sb=teste||semLib?null:window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const LS='arretados-loja-teste';
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const lsLoad=()=>{try{const o=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in S)S[k]=Array.isArray(o[k])?o[k]:[]}catch(e){}};
+const novoId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+async function carregarTudo(){
+  if(teste){lsLoad();return}
+  for(const t of Object.keys(S)){
+    const out=[];
+    for(let de=0;;de+=1000){
+      const {data,error}=await sb.from(t).select('*').order('created_at').range(de,de+999);
+      if(error)throw error;out.push(...data);if(data.length<1000)break;
+    }
+    S[t]=out;
+  }
+}
+async function salvar(t,obj){
+  const id=obj.id;const body={...obj};delete body.id;
+  if(teste){
+    const a=S[t],i=a.findIndex(x=>x.id===id);
+    const row=i>=0?{...a[i],...body}:{id:novoId(),created_at:new Date().toISOString(),...body};
+    if(i>=0)a[i]=row;else a.push(row);lsSave();return row.id;
+  }
+  const q=id?sb.from(t).update(body).eq('id',id):sb.from(t).insert(body);
+  const {data,error}=await q.select().single();
+  if(error){toast('Não foi possível salvar: '+error.message,true);throw error}
+  const a=S[t],i=a.findIndex(x=>x.id===data.id);if(i>=0)a[i]=data;else a.push(data);
+  return data.id;
+}
+async function apagar(t,id){
+  if(!teste){const {error}=await sb.from(t).delete().eq('id',id);if(error){toast('Não foi possível excluir: '+error.message,true);return false}}
+  S[t]=S[t].filter(x=>x.id!==id);
+  if(t==='clientes')S.creditos=S.creditos.filter(m=>m.cliente_id!==id);
+  if(t==='torneios')S.creditos.forEach(m=>{if(m.torneio_id===id)m.torneio_id=null});
+  if(teste)lsSave();return true;
+}
+
+async function salvarVarios(t,rows){
+  if(!rows.length)return[];
+  if(teste){const out=rows.map(r=>({id:novoId(),created_at:new Date().toISOString(),...r}));S[t].push(...out);lsSave();return out}
+  const {data,error}=await sb.from(t).insert(rows).select();
+  if(error){toast('Não foi possível salvar: '+error.message,true);throw error}
+  S[t].push(...data);return data;
+}
+
+/* ===== Integração com o app de torneio (mesmo site → mesmo armazenamento do navegador) ===== */
+const low=x=>String(x||'').trim().toLocaleLowerCase('pt-BR');
+const lerLocal=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const logsTorneio=()=>{const nuvem=teste?[]:S.torneio_logs.map(r=>r.dados).filter(l=>l&&l.id);const ids=new Set(nuvem.map(l=>l.id));const v=lerLocal('torneio-logs-v1',[]);return[...nuvem,...(Array.isArray(v)?v.filter(l=>l&&l.id&&!ids.has(l.id)):[])]};
+const cadastroTorneio=()=>{const v=lerLocal('torneio-cadastro-v1',[]);return Array.isArray(v)?v.filter(n=>typeof n==='string'&&n.trim()):[]};
+const temAppTorneio=()=>{try{return['torneio-logs-v1','torneio-cadastro-v1','torneio-suico-ygo-v1'].some(k=>localStorage.getItem(k)!=null)}catch(e){return false}};
+const jaImportado=id=>S.torneios.some(t=>t.origem_id===id);
+const cliPorNome=n=>S.clientes.find(c=>low(c.nome)===low(n));
+const dataLocal=ms=>{const d=new Date(ms||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* Colocação final: campeão e vice pelo top cut, depois quem caiu em cada fase do top, depois o suíço. */
+function colocacao(log){
+  const out=[],vis=new Set(),sw=(log.standings||[]).slice().sort((a,b)=>a.pos-b.pos);
+  const ordem=n=>{const i=sw.findIndex(s=>low(s.name)===low(n));return i<0?999:i};
+  const add=n=>{if(n&&!vis.has(low(n))){vis.add(low(n));out.push({pos:out.length+1,nome:n})}};
+  const top=Array.isArray(log.top)?log.top:[];
+  const fim=top.length?top[top.length-1]:null;
+  if(fim&&fim.matches&&fim.matches.length===1&&fim.matches[0].r){
+    const m=fim.matches[0];add(m.r==='A'?m.a:m.b);add(m.r==='A'?m.b:m.a);
+    for(let i=top.length-2;i>=0;i--)(top[i].matches||[]).filter(m=>m.r&&m.b).map(m=>m.r==='A'?m.b:m.a).sort((a,b)=>ordem(a)-ordem(b)).forEach(add);
+  }else if(log.champion)add(log.champion);
+  sw.forEach(s=>add(s.name));
+  (log.players||[]).forEach(p=>add(p.name));
+  return out;
+}
+
+/* ===== Cálculos ===== */
+const saldo=id=>S.creditos.filter(m=>m.cliente_id===id).reduce((t,m)=>t+(m.tipo==='entrada'?1:-1)*num(m.valor),0);
+const nomeCli=id=>(S.clientes.find(c=>c.id===id)||{}).nome||'(cliente excluído)';
+function calcTor(t){
+  const rec=num(t.inscritos)*num(t.taxa),prod=num(t.premio_produto);
+  const cred=S.creditos.filter(m=>m.torneio_id===t.id&&m.tipo==='entrada').reduce((a,m)=>a+num(m.valor),0);
+  return{rec,prod,cred,res:rec-prod-cred};
+}
+const noMes=d=>!mes||String(d||'').startsWith(mes);
+const porData=(a,b)=>String(b.data||'').localeCompare(String(a.data||''))||String(b.created_at||'').localeCompare(String(a.created_at||''));
+const mesLabel=()=>mes?new Date(mes+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'todo o período';
+const filtroMes=()=>`<div class="row"><input type="month" id="mes" value="${esc(mes)}" style="width:auto" aria-label="Mês"><button class="b sm" data-act="tudo">Tudo</button></div>`;
+function bars(obj,cls){
+  const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const max=e.length?e[0][1]:0;
+  if(!e.length)return'<div class="empty">Nada lançado neste período.</div>';
+  return e.map(([k,v])=>`<div class="bar ${cls}"><div class="l"><span>${esc(k)}</span><span class="n">${brl(v)}</span></div><div class="t"><i style="width:${max?Math.max(2,v/max*100):0}%"></i></div></div>`).join('');
+}
+
+/* ===== Telas ===== */
+const V={};
+V.resumo=()=>{
+  const rc={},dc={};let R=0,D=0;
+  S.lancamentos.filter(l=>noMes(l.data)).forEach(l=>{const v=num(l.valor),o=l.tipo==='receita'?rc:dc,k=l.categoria||'Outros';o[k]=(o[k]||0)+v;if(l.tipo==='receita')R+=v;else D+=v});
+  S.torneios.filter(t=>noMes(t.data)).forEach(t=>{const c=calcTor(t);if(c.rec){R+=c.rec;rc['Inscrições de torneio']=(rc['Inscrições de torneio']||0)+c.rec}if(c.prod){D+=c.prod;dc['Prêmios de torneio (produto)']=(dc['Prêmios de torneio (produto)']||0)+c.prod}});
+  const movs=S.creditos.filter(m=>noMes(m.data));
+  const emit=movs.filter(m=>m.tipo==='entrada').reduce((a,m)=>a+num(m.valor),0),usad=movs.filter(m=>m.tipo==='uso').reduce((a,m)=>a+num(m.valor),0);
+  const aberto=S.clientes.reduce((a,c)=>a+Math.max(0,saldo(c.id)),0);
+  const top=S.clientes.map(c=>({c,s:saldo(c.id)})).filter(x=>x.s>0.004).sort((a,b)=>b.s-a.s).slice(0,6);
+  const ult=S.lancamentos.filter(l=>noMes(l.data)).sort(porData).slice(0,8);const res=R-D;
+  return`<section class="card"><div class="row between h2" style="padding-bottom:10px"><span>Resumo · ${esc(mesLabel())}</span>${filtroMes()}</div>
+  <div class="kp">
+    <div><span>Receitas</span><b class="ok">${brl(R)}</b><small>vendas + inscrições</small></div>
+    <div><span>Despesas</span><b class="bad">${brl(D)}</b><small>gastos + prêmios em produto</small></div>
+    <div><span>Resultado</span><b class="${res>=0?'ok':'bad'}">${brl(res)}</b><small>${res>=0?'lucro':'prejuízo'} no período</small></div>
+    <div><span>Créditos em aberto</span><b>${brl(aberto)}</b><small>a loja deve aos clientes</small></div>
+  </div></section>
+  <div class="grid2">
+    <section class="card"><h2>De onde veio o dinheiro</h2>${bars(rc,'')}</section>
+    <section class="card"><h2>Para onde foi o dinheiro</h2>${bars(dc,'d')}</section>
+    <section class="card"><h2>Créditos no período</h2>
+      <div class="row between"><span>Dado a clientes</span><b class="n ok">${brl(emit)}</b></div>
+      <div class="row between" style="margin-top:6px"><span>Usado pelos clientes</span><b class="n bad">${brl(usad)}</b></div>
+      <div class="sec">Maiores saldos</div>
+      ${top.length?`<table><tbody>${top.map(x=>`<tr class="click" data-act="irCli" data-id="${esc(x.c.id)}"><td>${esc(x.c.nome)}</td><td class="n">${brl(x.s)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum cliente com saldo.</div>'}
+      <p class="hint">Crédito dado como prêmio ou na buylist não sai do caixa na hora: fica como dívida da loja com o cliente até ser usado.</p></section>
+    <section class="card"><h2>Últimos lançamentos</h2>
+      ${ult.length?`<table><tbody>${ult.map(l=>`<tr><td><span class="small">${esc(fdata(l.data))}</span><br>${esc(l.descricao||l.categoria)}</td><td class="n ${l.tipo==='receita'?'ok':'bad'}">${l.tipo==='receita'?'+':'−'} ${brl(l.valor)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum lançamento. Use a aba Caixa.</div>'}</section>
+  </div>`;
+};
+
+const listaCli=()=>{
+  const q=busca.trim().toLowerCase();
+  const l=S.clientes.filter(c=>!q||String(c.nome||'').toLowerCase().includes(q)||String(c.kid||'').toLowerCase().includes(q)).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+  if(!l.length)return`<div class="empty">${S.clientes.length?'Ninguém encontrado.':'Nenhum duelista cadastrado ainda.'}</div>`;
+  return l.map(c=>`<button class="cli${c.id===cliSel?' on':''}" data-act="selCli" data-id="${esc(c.id)}"><span>${esc(c.nome)}</span><span class="v">${brl(saldo(c.id))}</span></button>`).join('');
+};
+V.creditos=()=>{
+  const c=S.clientes.find(x=>x.id===cliSel);
+  let det='<section class="card"><h2>Ficha do duelista</h2><div class="empty">Escolha um duelista para ver o saldo, dar crédito ou registrar um uso.</div></section>';
+  if(c){
+    const s=saldo(c.id),movs=S.creditos.filter(m=>m.cliente_id===c.id).sort(porData);
+    det=`<section class="card"><h2>Ficha do duelista</h2>
+      <div class="row between"><div><div style="font:800 20px Cinzel,serif">${esc(c.nome)}</div><div class="small">${esc([c.tel,c.kid?'ID '+c.kid:''].filter(Boolean).join(' · ')||'Sem contato cadastrado')}</div></div>
+        <div style="text-align:right"><div class="small">Saldo de crédito</div><div class="saldo${s<0?' neg':''}">${brl(s)}</div></div></div>
+      <div class="row" style="margin-top:10px"><button class="b sm" data-act="editCli">Editar dados</button><button class="b sm d" data-act="del" data-t="clientes" data-id="${esc(c.id)}">Excluir duelista</button></div>
+      <div class="sec">Novo movimento</div>
+      <form id="fMov" class="f">
+        <label class="l">Movimento<select name="tipo" id="mTipo"><option value="entrada">Entrada · ganha crédito</option><option value="uso">Uso · gasta crédito</option></select></label>
+        <label class="l">Origem<select name="origem" id="mOrig">${opts(ORIG.entrada)}</select></label>
+        <label class="l">Valor (R$)<input name="valor" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+        <label class="l">Data<input name="data" type="date" value="${hoje()}" required></label>
+        <label class="l w2">Observação<input name="obs" placeholder="ex.: 12 cartas na buylist"></label>
+        <button class="b p">Registrar</button><p class="err w2" id="mErr"></p>
+      </form>
+      <div class="sec">Histórico</div>
+      ${movs.length?`<table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Origem</th><th>Obs.</th><th class="n">Valor</th><th></th></tr></thead><tbody>${movs.map(m=>`<tr><td>${esc(fdata(m.data))}</td><td><span class="pill ${m.tipo==='entrada'?'in':'out'}">${m.tipo==='entrada'?'Entrada':'Uso'}</span></td><td>${esc(m.origem)}</td><td>${esc(m.obs)}</td><td class="n ${m.tipo==='entrada'?'ok':'bad'}">${m.tipo==='entrada'?'+':'−'} ${brl(m.valor)}</td><td class="n"><button class="b sm d" data-act="del" data-t="creditos" data-id="${esc(m.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Sem movimentos ainda.</div>'}
+    </section>`;
+  }
+  return`<div class="split"><section class="card"><h2>Duelistas</h2><div class="row" style="flex-wrap:nowrap"><input id="busca" placeholder="Buscar nome ou ID" value="${esc(busca)}" autocomplete="off"><button class="b p" data-act="novoCli" aria-label="Novo duelista">+</button></div><div id="clist" style="margin-top:10px">${listaCli()}</div>${(()=>{const f=teste?cadastroTorneio().filter(n=>!cliPorNome(n)).length:0;return f?`<button class="b sm" style="width:100%;margin-top:10px" data-act="impCad">Trazer ${f} duelista${f>1?'s':''} do app de torneio</button>`:''})()}</section>${det}</div>`;
+};
+
+V.torneios=()=>{
+  const l=S.torneios.filter(t=>noMes(t.data)).sort(porData);
+  const tot={rec:0,prod:0,cred:0,res:0};l.forEach(t=>{const c=calcTor(t);for(const k in tot)tot[k]+=c[k]});
+  const t=torSel==='novo'?{data:hoje(),jogo:'Yu-Gi-Oh!'}:S.torneios.find(x=>x.id===torSel);
+  let det='';
+  if(t){
+    const c=t.id?calcTor(t):null,prem=t.id?S.creditos.filter(m=>m.torneio_id===t.id).sort(porData):[];
+    const cls=[...S.clientes].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+    det=`<section class="card" id="detTor"><h2>${t.id?esc(t.nome):'Novo torneio'}</h2>
+      <form id="fTor" class="f">
+        <label class="l w2">Nome<input name="nome" value="${esc(t.nome)}" placeholder="ex.: Edison de sábado" required></label>
+        <label class="l">Jogo<select name="jogo">${opts(JOGOS,t.jogo)}</select></label>
+        <label class="l">Data<input name="data" type="date" value="${esc(t.data)}" required></label>
+        <label class="l">Formato<input name="formato" value="${esc(t.formato)}" placeholder="ex.: Edison, Avançado"></label>
+        <label class="l">Inscritos<input name="inscritos" type="number" min="0" step="1" value="${esc(t.inscritos)}"></label>
+        <label class="l">Taxa (R$)<input name="taxa" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(t.taxa)}"></label>
+        <label class="l">Prêmios em produto (R$)<input name="premio_produto" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(t.premio_produto)}"></label>
+        <label class="l w2">Observação<input name="obs" value="${esc(t.obs)}"></label>
+        <div class="row w2"><button class="b p">${t.id?'Salvar':'Criar torneio'}</button>${t.id?`<button type="button" class="b d" data-act="del" data-t="torneios" data-id="${esc(t.id)}">Excluir torneio</button>`:''}</div>
+      </form>
+      ${c?`<div class="sec">Resultado do torneio</div><div class="kp"><div><span>Inscrições</span><b class="ok">${brl(c.rec)}</b></div><div><span>Prêmios produto</span><b class="bad">${brl(c.prod)}</b></div><div><span>Prêmios crédito</span><b>${brl(c.cred)}</b></div><div><span>Resultado</span><b class="${c.res>=0?'ok':'bad'}">${brl(c.res)}</b></div></div>
+      <div class="sec">Premiar com crédito</div>
+      ${cls.length?`<form id="fPrem" class="f"><label class="l">Duelista<select name="cliente_id" required>${cls.map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</select></label>
+        <label class="l">Colocação<input name="col" placeholder="ex.: 1º lugar"></label>
+        <label class="l">Crédito (R$)<input name="valor" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+        <button class="b p">Dar crédito</button></form>`:'<div class="empty">Cadastre os duelistas na aba Créditos para premiar com crédito.</div>'}
+      ${prem.length?`<table style="margin-top:10px"><tbody>${prem.map(m=>`<tr><td>${esc(nomeCli(m.cliente_id))}<br><span class="small">${esc(m.obs)}</span></td><td class="n ok">${brl(m.valor)}</td><td class="n"><button class="b sm d" data-act="del" data-t="creditos" data-id="${esc(m.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:''}
+      <p class="hint">O crédito entra direto no saldo do duelista, na aba Créditos.</p>`:''}
+      ${t.id&&Array.isArray(t.resultado)&&t.resultado.length?`<div class="sec">Classificação final</div><ol class="cl">${t.resultado.map(r=>{const c=cliPorNome(r.nome),cr=c?prem.filter(m=>m.cliente_id===c.id).reduce((a,m)=>a+num(m.valor),0):0;return`<li><span class="rn">${num(r.pos)}º</span><span style="flex:1">${esc(r.nome)}</span>${cr?`<span class="ok n">${brl(cr)}</span>`:''}</li>`}).join('')}</ol>`:''}
+    </section>`;
+  }
+  return`${cardImport()}<section class="card"><div class="row between h2" style="padding-bottom:10px"><span>Torneios · ${esc(mesLabel())}</span><div class="row">${filtroMes()}<button class="b p sm" data-act="novoTor">+ Novo</button></div></div>
+  ${l.length?`<table class="stack"><thead><tr><th>Data</th><th>Torneio</th><th class="n">Inscritos</th><th class="n">Inscrições</th><th class="n">Prêmios</th><th class="n">Resultado</th></tr></thead><tbody>${l.map(x=>{const c=calcTor(x);return`<tr class="click${x.id===torSel?' sel':''}" data-act="selTor" data-id="${esc(x.id)}"><td>${esc(fdata(x.data))}</td><td><b>${esc(x.nome)}</b><br><span class="small">${esc([x.jogo,x.formato].filter(Boolean).join(' · '))}</span></td><td class="n">${num(x.inscritos)}</td><td class="n">${brl(c.rec)}</td><td class="n">${brl(c.prod+c.cred)}</td><td class="n ${c.res>=0?'ok':'bad'}">${brl(c.res)}</td></tr>`}).join('')}
+  <tr class="tot"><td></td><td>Total</td><td></td><td class="n">${brl(tot.rec)}</td><td class="n">${brl(tot.prod+tot.cred)}</td><td class="n ${tot.res>=0?'ok':'bad'}">${brl(tot.res)}</td></tr></tbody></table>`:'<div class="empty">Nenhum torneio neste período.</div>'}</section>${det}`;
+};
+
+function cardImport(){
+  const logs=logsTorneio().filter(l=>!jaImportado(l.id)).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+  if(!logs.length){
+    return'';
+  }
+  return`<section class="card"><h2>Torneios rodados · ${logs.length} sem premiação lançada</h2>
+    ${logs.slice(0,10).map(l=>`<div class="imp"><div><b>${esc(l.name||'Torneio')}</b><br><span class="small">${esc(fdata(dataLocal(l.startedAt)))} · ${(l.players||[]).length} duelistas${l.champion?' · Campeão: '+esc(l.champion):''}${l.status&&l.status!=='encerrado'?' · <span style="color:var(--warn)">em andamento</span>':''}</span></div><button class="b p sm" data-act="imp" data-id="${esc(l.id)}">Lançar</button></div>`).join('')}
+    <p class="hint">Lançar registra a inscrição e os prêmios do torneio e dá o crédito de cada colocado.</p></section>`;
+}
+function abrirImp(id){
+  const l=logsTorneio().find(x=>x.id===id);if(!l)return;
+  const col=colocacao(l),n=(l.players||[]).length,k=Math.min(col.length,Math.max(4,Math.min(8,num(l.cfg&&l.cfg.top)||4)));
+  const novos=(l.players||[]).filter(p=>!cliPorNome(p.name)).length;
+  mbody.innerHTML=`<h2>Lançar premiação</h2>
+  <div style="font:800 17px Cinzel,serif">${esc(l.name||'Torneio')}</div>
+  <div class="small">${esc(fdata(dataLocal(l.startedAt)))} · ${n} duelistas${l.formato?' · '+esc(l.formato):''}${l.status&&l.status!=='encerrado'?' · <span style="color:var(--warn)">ainda em andamento</span>':''}</div>
+  <form id="fImp" class="f" style="margin-top:12px"><input type="hidden" name="id" value="${esc(l.id)}">
+    <label class="l">Jogo<select name="jogo">${opts(JOGOS,'Yu-Gi-Oh!')}</select></label>
+    <label class="l">Taxa de inscrição (R$)<input name="taxa" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+    <label class="l w2">Prêmios em produto (custo, R$)<input name="premio_produto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+    <div class="w2"><div class="sec" style="margin-top:4px">Crédito por colocação</div>
+      ${col.slice(0,k).map(c=>`<div class="pos"><span class="rn">${c.pos}º</span><span>${esc(c.nome)}</span><input name="cr${c.pos}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="R$ 0,00" aria-label="Crédito para ${esc(c.nome)}"></div>`).join('')}
+      <p class="hint">Deixe em branco quem não ganha crédito.</p>
+      ${novos?`<label class="chk"><input type="checkbox" name="cad" checked><span>Cadastrar os ${novos} duelistas que ainda não estão na aba Créditos</span></label>`:''}
+    </div>
+    <div class="row w2"><button type="button" class="b" data-act="fechar">Cancelar</button><button class="b p">Lançar premiação</button></div>
+  </form>`;
+  modal.hidden=false;
+}
+async function importar(d){
+  const l=logsTorneio().find(x=>x.id===d.id);if(!l)return;
+  if(jaImportado(l.id)){toast('A premiação deste torneio já foi lançada',true);return}
+  const col=colocacao(l),nomes=(l.players||[]).map(p=>p.name).filter(Boolean);
+  const premios=col.map(c=>({...c,v:num(d['cr'+c.pos])})).filter(c=>c.v>0);
+  const precisa=new Map();
+  (d.cad?nomes:premios.map(p=>p.nome)).forEach(n=>{if(!cliPorNome(n)&&!precisa.has(low(n)))precisa.set(low(n),n)});
+  await salvarVarios('clientes',[...precisa.values()].map(n=>({nome:n.trim(),obs:'Cadastrado pelo app de torneio'})));
+  const data=dataLocal(l.startedAt),nome=l.name||'Torneio';
+  const tid=await salvar('torneios',{nome,jogo:d.jogo,data,formato:l.formato||null,inscritos:nomes.length,taxa:num(d.taxa),premio_produto:num(d.premio_produto),
+    obs:l.champion?'Campeão: '+l.champion:null,origem_id:l.id,resultado:col.map(c=>({pos:c.pos,nome:c.nome}))});
+  await salvarVarios('creditos',premios.map(p=>({cliente_id:cliPorNome(p.nome).id,tipo:'entrada',origem:'Premiação de torneio',valor:p.v,data,obs:p.pos+'º lugar · '+nome,torneio_id:tid})));
+  torSel=tid;mes=data.slice(0,7);
+  return premios.length;
+}
+
+V.caixa=()=>{
+  const l=S.lancamentos.filter(x=>noMes(x.data)&&(!fTipo||x.tipo===fTipo)).sort(porData);
+  const R=l.filter(x=>x.tipo==='receita').reduce((a,x)=>a+num(x.valor),0),D=l.filter(x=>x.tipo==='despesa').reduce((a,x)=>a+num(x.valor),0);
+  return`<section class="card"><h2>Novo lançamento</h2><form id="fLanc" class="f">
+    <label class="l">Tipo<select name="tipo" id="lTipo"><option value="receita">Receita · entrou</option><option value="despesa">Despesa · saiu</option></select></label>
+    <label class="l">Categoria<select name="categoria" id="lCat">${opts(CATS.receita)}</select></label>
+    <label class="l">Valor (R$)<input name="valor" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+    <label class="l">Data<input name="data" type="date" value="${hoje()}" required></label>
+    <label class="l">Pagamento<select name="pagamento">${opts(PAG)}</select></label>
+    <label class="l">Descrição<input name="descricao" placeholder="ex.: venda balcão"></label>
+    <button class="b p">Lançar</button></form></section>
+  <section class="card"><div class="row between h2" style="padding-bottom:10px"><span>Caixa · ${esc(mesLabel())}</span><div class="row">${filtroMes()}<select id="fTipo" style="width:auto"><option value="">Todos</option><option value="receita"${fTipo==='receita'?' selected':''}>Receitas</option><option value="despesa"${fTipo==='despesa'?' selected':''}>Despesas</option></select></div></div>
+  <div class="kp" style="margin-bottom:12px"><div><span>Entradas</span><b class="ok">${brl(R)}</b></div><div><span>Saídas</span><b class="bad">${brl(D)}</b></div><div><span>Saldo</span><b class="${R-D>=0?'ok':'bad'}">${brl(R-D)}</b></div></div>
+  ${l.length?`<table class="stack"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Pagamento</th><th class="n">Valor</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(fdata(x.data))}</td><td>${esc(x.categoria)}</td><td>${esc(x.descricao)}</td><td>${esc(x.pagamento)}</td><td class="n ${x.tipo==='receita'?'ok':'bad'}">${x.tipo==='receita'?'+':'−'} ${brl(x.valor)}</td><td class="n"><button class="b sm d" data-act="del" data-t="lancamentos" data-id="${esc(x.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum lançamento neste período.</div>'}
+  <p class="hint">Inscrições e prêmios de torneio entram no Resumo pela aba Torneios. Não lance de novo aqui.</p></section>`;
+};
+
+V.login=()=>`<div class="login"><div class="hero"><img src="logo.webp" alt="Duelistas Arretados"></div>
+  <section class="card"><h2>Entrar</h2><form id="fLogin" class="f">
+    <label class="l w2">E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label class="l w2">Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="b p w2">Entrar</button><p class="err w2" id="lErr"></p></form></section></div>`;
+
+/* ===== Render ===== */
+const busy=()=>{const a=document.activeElement;return a&&view.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+function render(force){
+  if(!force&&busy()){pend=true;return}pend=false;
+  if(logado&&carregado&&location.hash.startsWith('#importar-')){const id=decodeURIComponent(location.hash.slice(10));history.replaceState(null,'','#torneios');const t=S.torneios.find(x=>x.origem_id===id);if(t)torSel=t.id;setTimeout(()=>{if(!t&&logsTorneio().some(l=>l.id===id))abrirImp(id);else if(t){$('#detTor')?.scrollIntoView({block:'start'});toast('A premiação deste torneio já foi lançada')}},50)}
+  $('#nav').hidden=!logado;$('#sair').hidden=teste||!logado;
+  if(!logado){view.innerHTML=V.login();return}
+  const v=(location.hash||'#resumo').slice(1),k=V[v]&&v!=='login'?v:'resumo';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
+  view.innerHTML=V[k]();
+}
+view.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!busy())render()},60));
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render(true)});
+
+const modal=$('#modal'),mbody=$('#mbody');
+function abrirCli(c){
+  c=c||{};
+  mbody.innerHTML=`<h2>${c.id?'Editar duelista':'Novo duelista'}</h2><form id="fCli" class="f"><input type="hidden" name="id" value="${esc(c.id)}">
+  <label class="l w2">Nome<input name="nome" value="${esc(c.nome)}" required></label>
+  <label class="l">WhatsApp<input name="tel" value="${esc(c.tel)}" inputmode="tel"></label>
+  <label class="l">ID de jogador<input name="kid" value="${esc(c.kid)}" placeholder="Konami ID"></label>
+  <label class="l w2">Observação<input name="obs" value="${esc(c.obs)}"></label>
+  <div class="row w2"><button type="button" class="b" data-act="fechar">Cancelar</button><button class="b p">Salvar</button></div></form>`;
+  modal.hidden=false;mbody.querySelector('[name=nome]').focus();
+}
+const fechar=()=>{modal.hidden=true;mbody.innerHTML=''};
+modal.addEventListener('click',e=>{if(e.target===modal)fechar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)fechar()});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='tudo'){mes='';render(true)}
+  else if(a==='selCli'){cliSel=id;render(true)}
+  else if(a==='irCli'){cliSel=id;location.hash='#creditos'}
+  else if(a==='novoCli')abrirCli();
+  else if(a==='editCli')abrirCli(S.clientes.find(x=>x.id===cliSel));
+  else if(a==='fechar')fechar();
+  else if(a==='imp')abrirImp(id);
+  else if(a==='impCad'){
+    const m=new Map();cadastroTorneio().forEach(n=>{if(!cliPorNome(n)&&!m.has(low(n)))m.set(low(n),n.trim())});
+    b.disabled=true;try{const r=await salvarVarios('clientes',[...m.values()].map(n=>({nome:n,obs:'Cadastrado pelo app de torneio'})));toast(r.length+' duelistas cadastrados')}catch(e){}
+    render(true);
+  }
+  else if(a==='selTor'){torSel=id;render(true);setTimeout(()=>$('#detTor')?.scrollIntoView({behavior:'smooth',block:'start'}),30)}
+  else if(a==='novoTor'){torSel='novo';render(true);setTimeout(()=>{$('#detTor')?.scrollIntoView({behavior:'smooth',block:'start'});$('#fTor input')?.focus({preventScroll:true})},30)}
+  else if(a==='del'){
+    if(!b.classList.contains('armed')){b.classList.add('armed');b.dataset.old=b.textContent;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent=b.dataset.old}},3500);return}
+    b.disabled=true;const t=b.dataset.t;
+    if(await apagar(t,id)){if(t==='clientes')cliSel=null;if(t==='torneios')torSel=null;toast('Excluído')}
+    render(true);
+  }
+});
+const olho=$('#olho');const pintaOlho=()=>{olho.setAttribute('aria-pressed',oculto);olho.title=oculto?'Mostrar valores':'Esconder valores';olho.setAttribute('aria-label',olho.title)};pintaOlho();
+olho.addEventListener('click',()=>{oculto=!oculto;try{localStorage.setItem('arretados-oculto',oculto?'1':'0')}catch(e){}pintaOlho();if(!modal.hidden&&mbody.querySelector('#fImp')){}render(true)});
+$('#sair').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();logado=false;for(const k in S)S[k]=[];status();render(true)});
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='mes'){mes=t.value;t.blur();render(true)}
+  else if(t.id==='mTipo')$('#mOrig').innerHTML=opts(ORIG[t.value]);
+  else if(t.id==='lTipo')$('#lCat').innerHTML=opts(CATS[t.value]);
+  else if(t.id==='fTipo'){fTipo=t.value;t.blur();render(true)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;$('#clist').innerHTML=listaCli()}});
+
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,fid=f.getAttribute('id'),d=Object.fromEntries(new FormData(f));const btn=f.querySelector('button.p');
+  const fim=msg=>{document.activeElement?.blur?.();render(true);if(msg)toast(msg)};
+  if(btn)btn.disabled=true;
+  try{
+    if(fid==='fLogin'){
+      const {error}=await sb.auth.signInWithPassword({email:d.email.trim(),password:d.senha});
+      if(error){$('#lErr').textContent='E-mail ou senha incorretos.';return}
+      if(!(await liberado())){await sb.auth.signOut();$('#lErr').textContent='Este usuário não tem acesso à loja. Peça ao dono para liberar.';return}
+      await entrar();
+    }
+    else if(fid==='fImp'){const n=await importar(d);fechar();if(location.hash!=='#torneios')location.hash='#torneios';fim(n?`Premiação lançada · ${n} prêmio${n>1?'s':''} em crédito`:'Torneio lançado');setTimeout(()=>$('#detTor')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+    else if(fid==='fCli'){cliSel=await salvar('clientes',{id:d.id||undefined,nome:d.nome.trim(),tel:d.tel.trim()||null,kid:d.kid.trim()||null,obs:d.obs.trim()||null});fechar();if(location.hash!=='#creditos')location.hash='#creditos';fim('Duelista salvo')}
+    else if(fid==='fMov'){
+      const v=num(d.valor);if(v<=0)return;
+      if(d.tipo==='uso'&&v>saldo(cliSel)+0.004){$('#mErr').textContent='Saldo insuficiente: o duelista tem '+brl(saldo(cliSel))+'.';return}
+      await salvar('creditos',{cliente_id:cliSel,tipo:d.tipo,origem:d.origem,valor:v,data:d.data,obs:d.obs.trim()||null});fim('Movimento registrado');
+    }
+    else if(fid==='fTor'){
+      torSel=await salvar('torneios',{id:torSel==='novo'?undefined:torSel,nome:d.nome.trim(),jogo:d.jogo,data:d.data,formato:d.formato.trim()||null,inscritos:Math.round(num(d.inscritos)),taxa:num(d.taxa),premio_produto:num(d.premio_produto),obs:d.obs.trim()||null});
+      if(mes&&!d.data.startsWith(mes))mes=d.data.slice(0,7);fim('Torneio salvo');
+    }
+    else if(fid==='fPrem'){const t=S.torneios.find(x=>x.id===torSel),v=num(d.valor);if(!t||v<=0)return;
+      await salvar('creditos',{cliente_id:d.cliente_id,tipo:'entrada',origem:'Premiação de torneio',valor:v,data:t.data,obs:[d.col.trim(),t.nome].filter(Boolean).join(' · '),torneio_id:t.id});fim('Crédito dado');}
+    else if(fid==='fLanc'){const v=num(d.valor);if(v<=0)return;
+      await salvar('lancamentos',{tipo:d.tipo,categoria:d.categoria,valor:v,data:d.data,pagamento:d.pagamento,descricao:d.descricao.trim()||null});fim('Lançado');}
+  }catch(err){console.error(err)}
+  finally{if(btn&&btn.isConnected)btn.disabled=false}
+});
+
+function status(t){const s=$('#st');if(teste){s.textContent='Modo teste';s.className='status teste';s.title='Sem Supabase configurado: os dados ficam só neste navegador.'}else{s.textContent=t||(logado?'Online':'Desconectado');s.className='status'}}
+async function entrar(){
+  logado=true;carregado=false;status('Carregando…');render(true);
+  try{await carregarTudo();carregado=true;status()}catch(e){status('Erro ao carregar');toast('Erro ao carregar os dados: '+(e.message||e),true)}
+  render(true);
+}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&logado&&!teste&&modal.hidden&&!busy()){try{await carregarTudo();render()}catch(e){}}});
+
+async function liberado(){
+  const {data:{user}}=await sb.auth.getUser();if(!user)return false;
+  const {data,error}=await sb.from('equipe').select('user_id').eq('user_id',user.id).maybeSingle();
+  return !error&&!!data;
+}
+(async()=>{
+  if(semLib){status('Sem conexão');view.innerHTML='<section class="card login"><h2>Não foi possível carregar</h2><p>O sistema não conseguiu carregar a conexão com o banco de dados. Verifique a internet e recarregue a página.</p><p class="hint">Nada foi salvo neste aparelho.</p></section>';return}
+  if(teste){status();await entrar();return}
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session&&await liberado())await entrar();
+  else{if(data&&data.session)await sb.auth.signOut();status();render(true)}
+})();
+}
+</script>
+</body>
+</html>
